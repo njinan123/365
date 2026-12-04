@@ -241,7 +241,7 @@ dialog.look form{display:flex;flex-direction:column;max-height:calc(100dvh - 40p
   box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .bigwin .bw-sub{display:block;margin-top:10px;font-size:13px;font-weight:800;letter-spacing:.1em;
   text-transform:uppercase;color:var(--text);opacity:.85}
-.bigwin .bw-btn{pointer-events:auto;margin-top:20px;display:inline-block;font-family:Inter,system-ui,sans-serif;
+.bigwin .bw-btn{pointer-events:auto;display:block;width:max-content;margin:20px auto 0;font-family:Inter,system-ui,sans-serif;
   font-size:14px;font-weight:800;padding:11px 22px;border-radius:99px;color:#0b0b0b;background:#fff;
   box-shadow:0 8px 22px rgba(0,0,0,.5);transition:transform .1s}
 .bigwin .bw-btn:hover{transform:scale(1.04)}
@@ -584,7 +584,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 /* ===================== EDIT THESE ===================== */
-const APP_VERSION = 18;   // bump by 1 on every change, so the build on screen can be identified
+const APP_VERSION = 19;   // bump by 1 on every change, so the build on screen can be identified
 const CONFIG = {
   dailyMiles: 3.65,
   totalDays: 365,
