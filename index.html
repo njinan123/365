@@ -231,12 +231,12 @@ dialog.look form{display:flex;flex-direction:column;max-height:calc(100dvh - 40p
 .bigwin.on .bw-inner{animation:bwPop 2.53s cubic-bezier(.2,.9,.2,1) forwards}
 .bigwin .bw-day{display:block;font-size:12px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;
   color:var(--c,var(--accent));margin-bottom:4px}
-.bigwin .bw-num{display:block;font-family:"Archivo Black",Inter,sans-serif;line-height:.92;color:#fff;
+.bigwin .bw-num{position:relative;display:inline-block;font-family:"Archivo Black",Inter,sans-serif;line-height:.92;color:#fff;
   font-size:clamp(46px,17vw,92px);font-variant-numeric:tabular-nums;text-shadow:0 8px 34px rgba(0,0,0,.7)}
 .bigwin .bw-num i{font-style:normal;font-size:.3em;margin-left:6px;color:var(--text);opacity:.55;letter-spacing:0}
 /* the little off-kilter "+3.65 mi" tacked on beside the number */
-.bigwin .bw-delta{display:inline-block;vertical-align:middle;margin-left:12px;transform:rotate(-8deg) translateY(-4px);
-  font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:800;letter-spacing:.01em;
+.bigwin .bw-delta{position:absolute;right:100%;top:-26px;margin-right:-30px;transform:rotate(8deg);transform-origin:left center;
+  font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:800;letter-spacing:.01em;line-height:1;white-space:nowrap;
   background:var(--c,var(--accent));color:#0b0b0b;border-radius:9px;padding:3px 10px;
   box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .bigwin .bw-sub{display:block;margin-top:10px;font-size:13px;font-weight:800;letter-spacing:.1em;
@@ -579,7 +579,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 /* ===================== EDIT THESE ===================== */
-const APP_VERSION = 14;   // bump by 1 on every change, so the build on screen can be identified
+const APP_VERSION = 15;   // bump by 1 on every change, so the build on screen can be identified
 const CONFIG = {
   dailyMiles: 3.65,
   totalDays: 365,
