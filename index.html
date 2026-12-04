@@ -222,18 +222,23 @@ dialog.look form{display:flex;flex-direction:column;max-height:calc(100dvh - 40p
 .toast.on{opacity:1}
 /* the celebration that fires when a run is logged */
 .bigwin{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:70;opacity:0}
-.bigwin.on{animation:bwIn 2.2s ease-out forwards}
+.bigwin.on{animation:bwIn 2.53s ease-out forwards}
 /* a soft vignette so the number reads over whatever is behind it */
 .bigwin::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .25s;
   background:radial-gradient(circle min(38vh,320px) at 50% 46%, rgba(0,0,0,.82), rgba(0,0,0,.45) 58%, rgba(0,0,0,0))}
 .bigwin.on::before{opacity:1}
 .bigwin .bw-inner{position:relative;text-align:center;transform:scale(.6)}
-.bigwin.on .bw-inner{animation:bwPop 2.2s cubic-bezier(.2,.9,.2,1) forwards}
+.bigwin.on .bw-inner{animation:bwPop 2.53s cubic-bezier(.2,.9,.2,1) forwards}
 .bigwin .bw-day{display:block;font-size:12px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;
   color:var(--c,var(--accent));margin-bottom:4px}
 .bigwin .bw-num{display:block;font-family:"Archivo Black",Inter,sans-serif;line-height:.92;color:#fff;
   font-size:clamp(46px,17vw,92px);font-variant-numeric:tabular-nums;text-shadow:0 8px 34px rgba(0,0,0,.7)}
 .bigwin .bw-num i{font-style:normal;font-size:.3em;margin-left:6px;color:var(--text);opacity:.55;letter-spacing:0}
+/* the little off-kilter "+3.65 mi" tacked on beside the number */
+.bigwin .bw-delta{display:inline-block;vertical-align:middle;margin-left:12px;transform:rotate(-8deg) translateY(-4px);
+  font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:800;letter-spacing:.01em;
+  background:var(--c,var(--accent));color:#0b0b0b;border-radius:9px;padding:3px 10px;
+  box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .bigwin .bw-sub{display:block;margin-top:10px;font-size:13px;font-weight:800;letter-spacing:.1em;
   text-transform:uppercase;color:var(--text);opacity:.85}
 @keyframes bwIn{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}
@@ -574,7 +579,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 /* ===================== EDIT THESE ===================== */
-const APP_VERSION = 13;   // bump by 1 on every change, so the build on screen can be identified
+const APP_VERSION = 14;   // bump by 1 on every change, so the build on screen can be identified
 const CONFIG = {
   dailyMiles: 3.65,
   totalDays: 365,
@@ -1264,9 +1269,9 @@ function bigWin(html, color, from, to) {
   el.innerHTML = `<div class="bw-inner">${html}</div>`;
   el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
   clearTimeout(bigWin._t);
-  bigWin._t = setTimeout(() => el.classList.remove("on"), 2300);
+  bigWin._t = setTimeout(() => el.classList.remove("on"), 2300 * SLOW);
   const num = el.querySelector("#bwNum");
-  if (num) countUp(num, from || 0, to || 0, 1150);
+  if (num) countUp(num, from || 0, to || 0, 1150 * SLOW);
 }
 /* the miles tick up to the new total */
 function countUp(el, from, to, ms) {
@@ -1278,6 +1283,7 @@ function countUp(el, from, to, ms) {
     if (k < 1) requestAnimationFrame(step);
   })(t0);
 }
+const SLOW = 1.15;            // everything in the celebration runs 15% slower
 function confetti(color, mode = "win") {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const cv = $("confetti"), ctx = cv.getContext("2d");
@@ -1294,8 +1300,8 @@ function confetti(color, mode = "win") {
     const fromEdge = ox !== W * 0.5;
     P.push({
       x: ox, y: oy,
-      vx: fromEdge ? (ox === 0 ? Math.random() * 14 + 4 : -Math.random() * 14 - 4) : (Math.random() - .5) * (big ? 24 : 17),
-      vy: -Math.random() * (big ? 26 : 18) - 7,
+      vx: (fromEdge ? (ox === 0 ? Math.random() * 14 + 4 : -Math.random() * 14 - 4) : (Math.random() - .5) * (big ? 24 : 17)) / SLOW,
+      vy: (-Math.random() * (big ? 26 : 18) - 7) / SLOW,
       r: Math.random() * 7 + 3,
       c: cols[Math.floor(Math.random() * cols.length)],
       a: Math.random() * 6, va: (Math.random() - .5) * .45,
@@ -1306,9 +1312,9 @@ function confetti(color, mode = "win") {
   let f = 0;
   (function tick() {
     ctx.clearRect(0, 0, W, H);
-    const fade = Math.max(0, 1 - f / (big ? 170 : 130));
+    const fade = Math.max(0, 1 - f / ((big ? 170 : 130) * SLOW));
     for (const p of P) {
-      p.vy += .52; p.vx *= .992; p.vy *= .998;
+      p.vy += .52 / SLOW; p.vx *= .998; p.vy *= .998;
       p.x += p.vx; p.y += p.vy; p.a += p.va;
       if (p.y > H + 70 || p.x < -70 || p.x > W + 70) continue;
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.globalAlpha = fade;
@@ -1323,7 +1329,7 @@ function confetti(color, mode = "win") {
       }
       ctx.restore();
     }
-    if (++f < (big ? 170 : 130)) requestAnimationFrame(tick);
+    if (++f < Math.round((big ? 170 : 130) * SLOW)) requestAnimationFrame(tick);
     else ctx.clearRect(0, 0, W, H);
   })();
 }
@@ -1358,7 +1364,8 @@ function celebrate(id, day, e) {
   const dayN = Math.min(CONFIG.totalDays, Math.max(1, diff(r.start, day) + 1));
   const sub = pr ? "🔥 best pace yet" : mark ? `🎖 ${doneAfter} days` : pace ? `${fmtTime(pace)} /mi` : "";
   bigWin(`<small class="bw-day">Day ${dayN}</small>
-    <b class="bw-num"><span id="bwNum">${before.toFixed(1)}</span><i>mi</i></b>
+    <b class="bw-num"><span id="bwNum">${before.toFixed(1)}</span><i>mi</i>${
+      mi > 0 ? `<span class="bw-delta">+${mi.toFixed(2)} mi</span>` : ""}</b>
     ${sub ? `<small class="bw-sub">${sub}</small>` : ""}`, r.color, before, after);
 }
 
