@@ -90,9 +90,9 @@ button{cursor:pointer;border:0;background:none}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;position:relative}
 .card-top{display:flex;gap:14px;align-items:center}
 /* the avatar is the anchor of the card: biggest thing in the top-left corner */
-.cav{width:72px;height:72px;flex:none}
+.cav{width:60px;height:60px;flex:none}
 .cav .pfp{width:100%;height:100%}
-.cav .pfp i{font-size:28px}
+.cav .pfp i{font-size:23px}
 /* the two numbers that matter most, side by side */
 .hero{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .hstat{background:var(--panel2);border-radius:12px;padding:8px 12px 9px}
@@ -520,7 +520,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 /* ===================== EDIT THESE ===================== */
-const APP_VERSION = 4;   // bump by 1 on every change, so the build on screen can be identified
+const APP_VERSION = 5;   // bump by 1 on every change, so the build on screen can be identified
 const CONFIG = {
   dailyMiles: 3.65,
   totalDays: 365,
