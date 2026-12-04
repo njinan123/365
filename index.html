@@ -71,17 +71,35 @@ button{cursor:pointer;border:0;background:none}
 @media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.journey{grid-column:span 2}}
 
 /* crew stats */
-.statsrow{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:22px}
-.statsrow .sbox{grid-column:span 3}
-.statsrow .sbox:nth-child(-n+3){grid-column:span 2}
-@media (min-width:720px){.statsrow{grid-template-columns:repeat(5,1fr)}.statsrow .sbox,.statsrow .sbox:nth-child(-n+3){grid-column:auto}}
-.sbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px}
-.sbox small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;line-height:1.2;white-space:nowrap}
-.sbox b{display:block;font-size:22px;font-weight:800;margin-top:7px;line-height:1.1;font-variant-numeric:tabular-nums}
-.sbox b i{font-style:normal;font-size:11px;color:var(--muted);font-weight:700;margin-left:2px}
-.sbox .who{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-top:3px}
-.sbox .who .nm{color:var(--text)}
-.sbox .who i{font-style:normal;font-weight:600;opacity:.85;margin-left:5px}
+/* the weekly board that leads the page */
+.wkboard{padding:14px 16px 8px;margin-bottom:18px}
+.wk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.seg{display:flex;background:var(--panel2);border-radius:99px;padding:3px;gap:2px}
+.seg button{font-size:13px;font-weight:800;color:var(--muted);padding:6px 13px;border-radius:99px}
+.seg button[aria-pressed="true"]{background:var(--text);color:var(--bg)}
+.wk-meta{font-size:11px;color:var(--muted);font-weight:700}
+.wk-list{list-style:none}
+.wk-row{display:flex;align-items:center;gap:10px;padding:9px 6px;border-top:1px solid var(--line);cursor:pointer}
+.wk-row:first-child{border-top:0}
+.wk-row:hover .nm{text-decoration:underline}
+.wk-row .rank{width:26px;flex:none;text-align:center;font-family:"Archivo Black";font-size:15px;color:var(--muted)}
+.wk-row .pfp{width:30px;height:30px}
+.wk-row .pfp i{font-size:12px}
+.wk-row .nm{flex:1;min-width:0;font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-row .v{text-align:right;line-height:1.05;font-variant-numeric:tabular-nums}
+.wk-row .v b{font-family:"Archivo Black";font-size:18px}
+.wk-row .v i{font-style:normal;font-size:10px;color:var(--muted);margin-left:1px}
+.wk-row .v small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.wk-row.mine{background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:10px;border-top-color:transparent}
+/* on a wide window the rows would stretch a metre apart, so pair them up */
+@media (min-width:760px){.wk-list{display:grid;grid-template-columns:1fr 1fr;column-gap:26px}
+  .wk-row:nth-child(-n+2){border-top:0}}
+/* earned badges on a runner card */
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.bdg{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;
+  background:var(--panel2);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.bdg.ms{color:var(--text);background:color-mix(in srgb,var(--accent) 20%,var(--panel2));border-color:transparent}
+.bdg.rec{color:var(--text);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
 .sec-head{display:flex;align-items:center;justify-content:space-between;margin:28px 0 12px}
 .sec-head h2{font-size:22px}
 
@@ -94,7 +112,7 @@ button{cursor:pointer;border:0;background:none}
 .cav .pfp{width:100%;height:100%}
 .cav .pfp i{font-size:23px}
 /* the two numbers that matter most, side by side */
-.hero{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ktiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .hstat{background:var(--panel2);border-radius:12px;padding:8px 12px 9px}
 .hstat small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:3px}
 .hstat b{font-family:"Archivo Black",Inter,sans-serif;font-size:25px;font-weight:400;line-height:1;display:block}
@@ -134,11 +152,6 @@ button{cursor:pointer;border:0;background:none}
 .cols{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
 @media (max-width:760px){.cols{grid-template-columns:1fr}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
-.lb li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);list-style:none}
-.lb li:last-child{border:0}
-.lb .rank{font-family:"Archivo Black";width:26px;color:var(--muted)}
-.lb .nm{flex:1;font-weight:700}
-.lb .v{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
 .feed li{list-style:none;padding:6px 0;font-size:14px;color:var(--muted)}
 .feed li b{color:var(--text)}
 .empty{color:var(--muted);font-size:14px;padding:8px 0}
@@ -255,8 +268,6 @@ dialog textarea{width:100%;background:var(--panel2);border:1px solid var(--line)
 
 /* view-only runner page */
 .card-top[data-view]{cursor:pointer}
-.lb li[data-view]{cursor:pointer}
-.lb li[data-view]:hover .nm{text-decoration:underline}
 dialog.view{width:min(680px,96vw);max-height:92vh;overflow:auto;padding:0}
 .vhead{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--panel);border-bottom:1px solid var(--line);padding:14px 18px}
 .vhead h3{display:flex;align-items:center;gap:8px;margin:0;font-size:20px;min-width:0}
@@ -351,6 +362,17 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
   <div class="acct" id="acct"></div>
   <div id="banner"></div>
 
+  <section class="panel wkboard">
+    <div class="wk-head">
+      <div class="seg" id="wkSeg">
+        <button type="button" data-range="week" aria-pressed="true">This week</button>
+        <button type="button" data-range="all" aria-pressed="false">All time</button>
+      </div>
+      <span class="wk-meta" id="wkMeta"></span>
+    </div>
+    <ol class="wk-list" id="wkList"></ol>
+  </section>
+
   <section class="stats">
     <div class="stat journey">
       <div class="jm-head"><small>Crew journey</small><b id="jMiles">0<i>mi</i></b></div>
@@ -371,13 +393,6 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
     </div>
   </section>
 
-  <section class="statsrow">
-    <div class="sbox"><small>Walkers</small><b id="xWalkers">0</b></div>
-    <div class="sbox"><small>Miles/week</small><b id="xWeek">0</b></div>
-    <div class="sbox"><small>Days logged</small><b id="xDays">0</b></div>
-    <div class="sbox"><small>Biggest week</small><b id="xBigWeek">0</b><span class="who"><span class="nm" id="xBigWho"></span><i id="xBigWhen"></i></span></div>
-    <div class="sbox"><small>Longest streak</small><b id="xStreak">0</b><span class="who"><span class="nm" id="xStreakWho"></span></span></div>
-  </section>
 
   <div class="sec-head"><h2>The crew</h2></div>
   <div class="runners" id="runners"></div>
@@ -396,9 +411,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 
   <div class="cols" style="margin-top:28px">
     <div class="panel">
-      <h2 style="font-size:20px;margin-bottom:8px">Leaderboard</h2>
-      <ol class="lb" id="lb"></ol>
-      <h2 style="font-size:20px;margin:18px 0 4px">Latest activity</h2>
+      <h2 style="font-size:20px;margin-bottom:8px">Latest activity</h2>
       <ul class="feed" id="feed"></ul>
     </div>
     <div class="side">
@@ -520,7 +533,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 /* ===================== EDIT THESE ===================== */
-const APP_VERSION = 5;   // bump by 1 on every change, so the build on screen can be identified
+const APP_VERSION = 6;   // bump by 1 on every change, so the build on screen can be identified
 const CONFIG = {
   dailyMiles: 3.65,
   totalDays: 365,
@@ -845,6 +858,51 @@ const rangeLbl = (a, b) => {
     ? `${mo(da)} ${da.getDate()}–${db.getDate()}`
     : `${mo(da)} ${da.getDate()} – ${mo(db)} ${db.getDate()}`;
 };
+/* ---------- weekly board: the first thing on the page ---------- */
+let wkRange = "week";
+const weekStart = d => { const dow = (parse(d).getDay() + 6) % 7; return addDays(d, -dow); };
+function boardRows(all, t) {
+  const from = weekStart(t);
+  return all.map(({ id, r, s }) => {
+    if (wkRange !== "week") return { id, r, days: s.done, miles: s.miles };
+    const keys = Object.keys(s.L).filter(d => d >= from && d <= t && d >= r.start);
+    return { id, r, days: keys.filter(d => counts(s.L[d])).length,
+             miles: keys.reduce((a, d) => a + milesOf(s.L[d]), 0) };
+  }).sort((a, b) => b.days - a.days || b.miles - a.miles);
+}
+function renderBoard(all, t, split) {
+  const rows = boardRows(all, t);
+  const wk = wkRange === "week", n = all.length;
+  $("wkList").innerHTML = rows.length ? rows.map((x, i) => {
+    const big = wk ? `${x.miles.toFixed(1)}<i>mi</i>` : `${x.days}<i>days</i>`;
+    const sub = wk ? `${x.days} day${x.days === 1 ? "" : "s"}` : `${x.miles.toFixed(1)} mi`;
+    return `
+    <li class="wk-row${x.id === Store.me ? " mine" : ""}" data-view="${x.id}" title="Open ${esc(x.r.name)}'s log">
+      <span class="rank">${["🥇","🥈","🥉"][i] || i + 1}</span>
+      ${pfp(x.r)}
+      <span class="nm">${esc(x.r.name)}</span>
+      <span class="v"><b>${big}</b><small>${sub}</small></span>
+    </li>`; }).join("") : `<li class="empty">Nobody yet.</li>`;
+  $("wkMeta").textContent = wk
+    ? `${nice(weekStart(t))}–${nice(t)} · ${n} walker${n === 1 ? "" : "s"}`
+    : `${split.days} days logged · ${n} walker${n === 1 ? "" : "s"}`;
+  $("wkSeg").querySelectorAll("button").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.range === wkRange)));
+}
+
+/* ---------- badges: what a runner has earned ---------- */
+const MILESTONES = [7, 30, 50, 100, 200, 365];
+function badgesFor(r, s, split) {
+  const out = [];
+  const hit = MILESTONES.filter(m => s.done >= m).pop();
+  if (hit) out.push(`<span class="bdg ms" title="${hit} days done">🎖 ${hit} days</span>`);
+  if (split.big.name === r.name && split.big.mi > 0)
+    out.push(`<span class="bdg rec" title="Biggest week in the crew: ${fmtMi1(split.big.mi)} mi${split.big.from ? ", " + rangeLbl(split.big.from, addDays(split.big.from, 6)) : ""}">👑 Best week</span>`);
+  if (split.streak.name === r.name && split.streak.n > 0)
+    out.push(`<span class="bdg rec" title="Longest streak in the crew: ${split.streak.n} days">🔥 Best streak</span>`);
+  return out.length ? `<div class="badges">${out.join("")}</div>` : "";
+}
+
 function renderSplit(all, t) {
   const weekStart = addDays(t, -6);
   let weekMi = 0;
@@ -865,15 +923,7 @@ function renderSplit(all, t) {
   const streak = all.reduce((a, x) => x.s.bestStreak > a.n ? { n: x.s.bestStreak, name: x.r.name } : a, { n: 0, name: "" });
   const days = all.reduce((a, x) => a + x.s.count, 0);
 
-  $("xWalkers").textContent = all.length;
-  $("xWeek").innerHTML = fmtMi1(weekMi) + "<i>mi</i>";
-  $("xDays").textContent = days;
-  $("xBigWeek").innerHTML = fmtMi1(big.mi) + "<i>mi</i>";
-  $("xBigWho").textContent = big.name;
-  $("xBigWhen").textContent = big.from ? "· " + rangeLbl(big.from, addDays(big.from, 6)) : "";
-  $("xStreak").innerHTML = streak.n + "<i>days</i>";
-  $("xStreakWho").textContent = streak.name;
-
+  return { weekMi, days, big, streak };
 }
 
 /* ---------- render ---------- */
@@ -938,10 +988,11 @@ function render(data) {
   // crew stats
   const miles = all.reduce((a,x) => a + x.s.miles, 0);
   paintJourney(miles);
-  renderSplit(all, t);
+  const split = renderSplit(all, t);
+  renderBoard(all, t, split);
 
   // runner cards
-  $("runners").innerHTML = all.length ? all.map(({id,r,s}) => { const mine = canEdit(id); return `
+  $("runners").innerHTML = all.length ? all.map(({id,r,s}) => { const mine = canEdit(id), bdg = badgesFor(r, s, split); return `
     <article class="card${Store.live && mine ? " mine" : ""}" style="--c:${r.color}">
       ${mine ? `<button class="x" data-remove="${id}" title="Leave the challenge" aria-label="Remove ${esc(r.name)}">×</button>` : ""}
       <div class="card-top" data-view="${id}" title="Open ${esc(r.name)}'s log">
@@ -955,10 +1006,11 @@ function render(data) {
           </div>
         </div>
       </div>
-      <div class="hero">
+      <div class="ktiles">
         <div class="hstat"><small>Days done</small><b>${s.done}<span>/${CONFIG.totalDays}</span></b></div>
         <div class="hstat"><small>Total distance</small><b>${s.miles.toFixed(1)}<span>mi</span></b></div>
       </div>
+      ${bdg}
       <div class="grid" data-g="${id}">${yearGrid(r,s)}</div>
       ${mine ? `<div class="actions">
         <button class="btn ${s.ranToday ? "doneToday" : ""}" data-today="${id}">
@@ -972,14 +1024,6 @@ function render(data) {
       </div>`}
     </article>`; }).join("")
     : `<p class="empty">Nobody's joined yet. Add yourself below 👇</p>`;
-
-  // leaderboard
-  const ranked = [...all].sort((a,b) => b.s.done - a.s.done || b.s.miles - a.s.miles);
-  $("lb").innerHTML = ranked.length ? ranked.map((x,i) => `
-    <li data-view="${x.id}" title="Open ${esc(x.r.name)}'s log"><span class="rank">${["🥇","🥈","🥉"][i] || i+1}</span>
-      ${pfp(x.r)}<span class="nm">${esc(x.r.name)}</span>
-      <span class="v">${x.s.done} days · ${x.s.miles.toFixed(1)} mi</span></li>`).join("")
-    : `<li class="empty">Nobody yet.</li>`;
 
   // feed
   // group runs saved together (a backfill) into one feed line
@@ -1388,6 +1432,13 @@ $("lookSave").onclick = () => {
   guard(Store.setLook(Store.me, { av: LOOK.av, color: LOOK.color }));
   $("lookDlg").close();
 };
+
+$("wkSeg").addEventListener("click", e => {
+  const b = e.target.closest("[data-range]");
+  if (!b || b.dataset.range === wkRange) return;
+  wkRange = b.dataset.range;
+  render(lastData);
+});
 
 document.addEventListener("click", e => {
   const lk = e.target.closest("[data-look]");
