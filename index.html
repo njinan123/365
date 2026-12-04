@@ -95,7 +95,21 @@ button{cursor:pointer;border:0;background:none}
 .ring .num b{font-family:"Archivo Black",Inter,sans-serif;font-size:22px;display:block}
 .ring .num small{font-size:10px;color:var(--muted)}
 .who h3{font-size:18px;display:flex;align-items:center;gap:8px}
-.who .dot{width:10px;height:10px;border-radius:50%}
+/* profile icon: coloured circle with the chosen character inside */
+.pfp{display:inline-grid;place-items:center;border-radius:50%;background:var(--c);overflow:hidden;flex:none;width:28px;height:28px}
+.pfp img{width:100%;height:100%;object-fit:cover;display:block}
+.pfp i{font-style:normal;font-weight:800;line-height:1;color:#0d0f12;font-size:14px}
+.who .pfp i{font-size:15px}
+.vhead .pfp i{font-size:18px}
+.mh .pfp i{font-size:10px}
+#lb .pfp i{font-size:11px}
+.looktop .pfp i{font-size:26px}
+.pfp.tap{cursor:pointer;transition:transform .1s,box-shadow .1s}
+.pfp.tap:hover{transform:scale(1.06);box-shadow:0 0 0 2px var(--line)}
+.who .pfp{width:34px;height:34px}
+.vhead .pfp{width:44px;height:44px}
+.mh .pfp{width:20px;height:20px}
+#lb .pfp{width:24px;height:24px}
 .who .meta{color:var(--muted);font-size:13px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .chip{background:var(--panel2);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600}
@@ -142,6 +156,18 @@ dialog input{width:100%}
 #logDate{max-width:220px}
 dialog .actions{margin-top:16px}
 dialog.wide{width:min(460px,94vw)}
+/* profile icon picker */
+dialog.look{width:min(560px,94vw)}
+.looktop{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.looktop .pfp{width:64px;height:64px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;padding:0;flex:none}
+.swatch[aria-pressed="true"]{border-color:var(--text);transform:scale(1.14);box-shadow:0 0 0 2px var(--panel)}
+.lookgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;max-height:44vh;overflow:auto;
+  padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);overscroll-behavior:contain}
+.lookgrid button{padding:0;border:2px solid transparent;border-radius:10px;background:transparent;overflow:hidden;aspect-ratio:1}
+.lookgrid button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.lookgrid img{width:100%;height:100%;object-fit:cover;display:block}
 .row2{display:flex;gap:10px}
 .row2>div{flex:1;min-width:0}
 .moods{display:flex;gap:8px;margin-bottom:8px}
@@ -170,6 +196,8 @@ dialog.wide{width:min(460px,94vw)}
 .you{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:var(--c);color:#0d0f12;border-radius:6px;padding:1px 6px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
+/* build number, so whichever version is on screen can be identified at a glance */
+.ver{position:fixed;right:12px;bottom:10px;font-size:10px;font-weight:600;letter-spacing:.03em;color:var(--muted);opacity:.55;z-index:55;pointer-events:none}
 .grid i.done.ok{background:color-mix(in srgb,var(--c) 50%,var(--panel2))}
 .grid i.part{background:color-mix(in srgb,var(--c) 22%,var(--panel2))}
 .chip.good{color:var(--accent)}
@@ -225,7 +253,6 @@ dialog textarea{width:100%;background:var(--panel2);border:1px solid var(--line)
 dialog.view{width:min(680px,96vw);max-height:92vh;overflow:auto;padding:0}
 .vhead{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--panel);border-bottom:1px solid var(--line);padding:14px 18px}
 .vhead h3{display:flex;align-items:center;gap:8px;margin:0;font-size:20px}
-.vhead .dot{width:12px;height:12px;border-radius:50%}
 .vclose{font-size:26px;line-height:1;color:var(--muted);width:36px;height:36px;border-radius:10px}
 .vclose:hover{background:var(--panel2)}
 #viewBody{padding:14px 18px 20px}
@@ -294,7 +321,6 @@ svg.pace .avg{stroke:var(--muted);stroke-dasharray:4 4;stroke-width:1}
 .msgs{list-style:none;margin-top:12px;max-height:380px;overflow:auto}
 .msgs li{padding:10px 0;border-top:1px solid var(--line)}
 .mh{display:flex;align-items:center;gap:6px;font-size:13px}
-.mh .dot{width:8px;height:8px;border-radius:50%;flex:none}
 .mh time{color:var(--muted);font-size:12px}
 .mh .mdel{margin-left:auto;color:var(--muted);font-size:16px;opacity:.6;padding:0 4px}
 .mh .mdel:hover{opacity:1}
@@ -464,12 +490,28 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
     </div>
   </form>
 </dialog>
+<dialog id="lookDlg" class="look">
+  <form method="dialog" id="lookForm">
+    <h3>Your icon</h3>
+    <div class="looktop">
+      <span id="lookPreview"></span>
+      <div class="swatches" id="lookSwatches"></div>
+    </div>
+    <div class="lookgrid" id="lookGrid"></div>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="lookCancel">Cancel</button>
+      <button class="btn" id="lookSave">Save</button>
+    </div>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
+<div class="ver" id="ver"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 /* ===================== EDIT THESE ===================== */
+const APP_VERSION = 1;   // bump by 1 on every change, so the build on screen can be identified
 const CONFIG = {
   dailyMiles: 3.65,
   totalDays: 365,
@@ -674,10 +716,15 @@ const Store = (() => {
         .filter(([id,r]) => id !== uid && (r.name||"").trim().toLowerCase() === key)
         .sort((a,b) => (b[1].joined||0) - (a[1].joined||0))[0];
       const n = new Set(Object.values(data.runners).map(r => (r.name||"").trim().toLowerCase())).size;
-      const u = { [`runners/${uid}`]: {
-        name: name.trim(), uid, joined: Date.now(),
-        start: prev ? prev[1].start : start,
-        color: prev ? prev[1].color : COLORS[n % COLORS.length] } };
+      // one key per field, so a re-claim can never wipe an icon that is already there
+      const u = {
+        [`runners/${uid}/name`]: name.trim(),
+        [`runners/${uid}/uid`]: uid,
+        [`runners/${uid}/joined`]: Date.now(),
+        [`runners/${uid}/start`]: prev ? prev[1].start : start,
+        [`runners/${uid}/color`]: prev ? prev[1].color : COLORS[n % COLORS.length]
+      };
+      if (prev && prev[1].av) u[`runners/${uid}/av`] = prev[1].av;
       if (prev && data.logs[prev[0]]) u[`logs/${uid}`] = data.logs[prev[0]];
       return db.ref().update(u);
     };
@@ -705,6 +752,12 @@ const Store = (() => {
         const u = { [`runners/${id}/start`]: start };
         for (const [d,v] of Object.entries(patch)) u[`logs/${id}/${d}`] = v;
         return db.ref().update(u);
+      },
+      setLook(id, look){
+        const u = {};
+        if (look.av !== undefined) u[`runners/${id}/av`] = look.av || null;
+        if (look.color) u[`runners/${id}/color`] = look.color;
+        return db.ref().update(u);
       }
     };
     db.ref("/").on("value", s => { data = norm(s.val()); emit(); });
@@ -727,6 +780,12 @@ const Store = (() => {
       data.runners[id].start = start;
       const L = (data.logs[id] ||= {});
       for (const [d,v] of Object.entries(patch)) { if (v) L[d] = v; else delete L[d]; }
+      save();
+    },
+    setLook(id, look){
+      const r = data.runners[id]; if (!r) return;
+      if (look.av !== undefined) { if (look.av) r.av = look.av; else delete r.av; }
+      if (look.color) r.color = look.color;
       save();
     }
   };
@@ -812,6 +871,19 @@ function renderSplit(all, t) {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+/* ---------- profile icon: a character from av/ on a solid colour ---------- */
+// Only a key is stored (runners/<uid>/av), never a URL: the key is validated here,
+// so nobody can point a <img> at another host.
+const AV_KEY = /^[0-9a-f]{10}$/;
+const avOf = r => (r && AV_KEY.test(r.av || "")) ? r.av : "";
+const pfp = (r, attrs = "") => {
+  const a = avOf(r), c = (r && r.color) || "var(--muted)";
+  // no icon yet -> the first letter of the name, so a plain card still reads as a person
+  const inner = a ? `<img src="av/${a}.webp" alt="" loading="lazy">`
+    : `<i>${esc(((r && r.name) || "?").trim().charAt(0).toUpperCase() || "?")}</i>`;
+  return `<span class="pfp${attrs ? " tap" : ""}" style="--c:${c}"${attrs}>${inner}</span>`;
+};
+
 function ring(pct, color) {
   const r = 36, c = 2*Math.PI*r;
   return `<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--panel2)" stroke-width="8"/>
@@ -874,7 +946,7 @@ function render(data) {
         <div class="ring">${ring(s.done/CONFIG.totalDays, r.color)}
           <div class="num"><div><b>${s.done}</b><small>days done</small></div></div></div>
         <div class="who">
-          <h3><span class="dot" style="background:${r.color}"></span>${esc(r.name)}${Store.live && mine ? ` <span class="you">You</span>` : ""}</h3>
+          <h3>${pfp(r, mine ? ` data-look="${id}" title="Change your icon"` : "")}${esc(r.name)}${Store.live && mine ? ` <span class="you">You</span>` : ""}</h3>
           <div class="meta">${s.dayN ? `Day ${s.dayN} of ${CONFIG.totalDays}` : `Starts ${nice(r.start)}`} · ${s.miles.toFixed(1)} mi</div>
           <div class="chips">
             ${s.dayN && s.bank > 0.049 ? `<span class="chip good">+${s.bank.toFixed(1)} mi banked</span>` : ""}
@@ -901,7 +973,7 @@ function render(data) {
   const ranked = [...all].sort((a,b) => b.s.done - a.s.done || b.s.miles - a.s.miles);
   $("lb").innerHTML = ranked.length ? ranked.map((x,i) => `
     <li data-view="${x.id}" title="Open ${esc(x.r.name)}'s log"><span class="rank">${["🥇","🥈","🥉"][i] || i+1}</span>
-      <span class="nm">${esc(x.r.name)}</span>
+      ${pfp(x.r)}<span class="nm">${esc(x.r.name)}</span>
       <span class="v">${x.s.done} days · ${x.s.miles.toFixed(1)} mi</span></li>`).join("")
     : `<li class="empty">Nobody yet.</li>`;
 
@@ -930,8 +1002,7 @@ function render(data) {
     .filter(([,m]) => m && m.text).sort((a,b) => (b[1].t||0) - (a[1].t||0)).slice(0, 100);
   $("msgs").innerHTML = msgs.length ? msgs.map(([mid,m]) => {
     const who = data.runners[m.uid], mine = Store.live ? m.uid === Store.me : true;
-    return `<li><div class="mh"><span class="dot" style="background:${who ? who.color : "var(--muted)"}"></span>
-      <b>${esc(who ? who.name : Store.live ? "Someone" : "You")}</b><time>${ago(m.t)}</time>
+    return `<li><div class="mh">${pfp(who)}<b>${esc(who ? who.name : Store.live ? "Someone" : "You")}</b><time>${ago(m.t)}</time>
       ${mine ? `<button class="mdel" data-delmsg="${mid}" title="Delete message" aria-label="Delete message">×</button>` : ""}</div>
       <p>${esc(m.text)}</p></li>`;
   }).join("") : `<li class="empty" style="border:0">No messages yet. Start the hype.</li>`;
@@ -981,7 +1052,7 @@ function paceChart(timed, color) {
 function drawView() {
   const id = viewing, r = lastData.runners[id]; if (!r) { $("viewDlg").close(); return; }
   const s = statsFor(id, r, lastData.logs), mine = canEdit(id), t = today();
-  $("viewTitle").innerHTML = `<span class="dot" style="background:${r.color}"></span>${esc(r.name)}`;
+  $("viewTitle").innerHTML = `${pfp(r, mine ? ` data-look="${id}" title="Change your icon"` : "")}${esc(r.name)}`;
   const tile = (label, val) => `<div class="vt"><small>${label}</small><b>${val}</b></div>`;
   const bankTile = s.bank > 0.049 ? tile("Miles banked", `+${s.bank.toFixed(1)}`)
     : s.bank < -0.049 ? tile("Miles to make up", (-s.bank).toFixed(1)) : tile("Miles bank", "Even");
@@ -1251,7 +1322,70 @@ $("histForm").addEventListener("submit", () => {
   if (added) confetti(lastData.runners[id].color);
 });
 
+/* ---------- profile icon picker ---------- */
+const AV_ALL = [
+  "00899e8e35","03493b2aeb","05c22e449a","06cc75fed9","0769f5d925","082fa607aa","09c14232fc",
+  "0c4b3fb2b5","12f882d9ce","148eab175c","14b1e6522c","15b6dd6bfe","1a25f98245","1b2adbdfb0",
+  "1bdd095d0f","1f561ba167","2028c7d0b7","2131760275","214d0e39a0","227bdf3732","231fe9f050",
+  "25a3e76c54","29419ee3e6","2b0c6dde38","2bb6cd5630","2c78c6399b","2e55ff5495","2fbce2e8ec",
+  "312e37b987","3450068346","34e5188d3c","391079b085","3dcaf2bf57","3e7c1bb5d8","3fe477b723",
+  "4102b703dd","4128dea734","42c1fee88f","45b56f746b","480a2f9c35","48487a49ed","48f192679d",
+  "4cd00c5206","4e73e04450","4f3dbcb41c","510e1b362d","559a7c1572","57824c8859","59aa4c340b",
+  "5a258ea9d4","5cf7ae45b3","5d424b3ef6","5efee6b7e8","625a30390e","63b2975a77","6636004806",
+  "695c144664","6a74850f65","6aca31b3ac","6b13050002","6f43b2d7eb","7117f329e8","720f89ef1b",
+  "725fd4448c","75f6e5392b","761c6be8eb","7a64404a4e","7c752f090d","7d0c728a6e","7e39c705ca",
+  "7f33ac7958","7fb6c2463a","82fbcb6db5","83447a1cb3","86f1c98fbd","879b2c8983","88de97628f",
+  "8e621d1504","8e964109ab","9043bbf2db","92565cd4c8","925bd290ed","92d07281ea","9344413932",
+  "955b9a7e7e","975b574d57","9cf21832f5","9e4cb0c902","9f767e73c1","9f86cdad41","a2260013e4",
+  "a3142a6015","a379decc7c","a67c2f1831","a7aba11d75","abd0241b36","ad21178080","b066a6b978",
+  "b14e60ba32","b2ee11cac3","b659a6c571","b85b693b75","b9f84ae46a","bc3d46369e","bc6cfb441a",
+  "bed36ec7a7","c0ab3494f1","c10596fcd4","c500b8997e","c6dfcb699f","c7744ecae6","c9911ffc6a",
+  "cd1d5479e4","cebffe9314","d0bddd65c4","d165253b5b","d4cf4196b9","d66d5cf496","d71b444af1",
+  "dae57218e6","dc18660fdb","dcf8047bf1","e0bda8fafd","e1df68f481","e759cd2759","e958554db2",
+  "ea77110271","ee820c44b8","eee9e16a4d","ef1d35de39","f18f06cb6b","f1db2d2403","f265055a46",
+  "f2a722416c","f4bd88b3c7","f534dd9d16","f5a96293ba","f5fdd66c5f","f629f63e1b","f69f460a00",
+  "f70ce69f02","f85090cb7a","f8cc5c3a46","fac9fbf314","fcf7da688f","febbf09cfe","ff3d5989ca",
+  "ff3fe72682"
+];
+const LOOK = { av: "", color: "" };
+function paintLook() {
+  $("lookPreview").innerHTML = pfp({ av: LOOK.av, color: LOOK.color });
+  $("lookGrid").querySelectorAll("[data-av]").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.av === LOOK.av)));
+  $("lookSwatches").querySelectorAll("[data-color]").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.color === LOOK.color)));
+}
+function openLook(id) {
+  const r = lastData.runners[id]; if (!r) return;
+  LOOK.av = avOf(r); LOOK.color = r.color || COLORS[0];
+  $("lookGrid").innerHTML = AV_ALL.map(a =>
+    `<button type="button" data-av="${a}" aria-pressed="false"><img src="av/${a}.webp" alt="" loading="lazy"></button>`).join("");
+  $("lookSwatches").innerHTML = COLORS.map(c =>
+    `<button type="button" class="swatch" data-color="${c}" style="background:${c}" aria-pressed="false" aria-label="${c}"></button>`).join("");
+  paintLook();
+  // bring the icon you already have into view instead of making you hunt for it
+  const sel = $("lookGrid").querySelector('[aria-pressed="true"]');
+  if (sel) $("lookGrid").scrollTop = Math.max(0, sel.offsetTop - $("lookGrid").clientHeight / 2);
+  $("lookDlg").showModal();
+}
+$("lookGrid").addEventListener("click", e => {
+  const b = e.target.closest("[data-av]"); if (!b) return;
+  LOOK.av = LOOK.av === b.dataset.av ? "" : b.dataset.av; paintLook();
+});
+$("lookSwatches").addEventListener("click", e => {
+  const b = e.target.closest("[data-color]"); if (!b) return;
+  LOOK.color = b.dataset.color; paintLook();
+});
+$("lookCancel").onclick = () => $("lookDlg").close();
+$("lookSave").onclick = () => {
+  if (!Store.me) { toast("Sign in to save your icon."); return; }
+  guard(Store.setLook(Store.me, { av: LOOK.av, color: LOOK.color }));
+  $("lookDlg").close();
+};
+
 document.addEventListener("click", e => {
+  const lk = e.target.closest("[data-look]");
+  if (lk && canEdit(lk.dataset.look)) { openLook(lk.dataset.look); return; }
   const dot = e.target.closest(".grid i[data-d]");
   if (dot) {
     const g = dot.parentElement.dataset.g;
@@ -1349,6 +1483,7 @@ $("addForm").addEventListener("submit", async e => {
   btn.disabled = false;
 });
 
+$("ver").textContent = "v" + APP_VERSION;
 Store.subscribe(render);
 setInterval(() => lastData && render(lastData), 60000); // roll over at midnight
 </script>
