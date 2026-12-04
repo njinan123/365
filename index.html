@@ -365,7 +365,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
   <section class="panel wkboard">
     <div class="wk-head">
       <div class="seg" id="wkSeg">
-        <button type="button" data-range="week" aria-pressed="true">This week</button>
+        <button type="button" data-range="week" aria-pressed="true">Last 7 days</button>
         <button type="button" data-range="all" aria-pressed="false">All time</button>
       </div>
       <span class="wk-meta" id="wkMeta"></span>
@@ -533,7 +533,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 /* ===================== EDIT THESE ===================== */
-const APP_VERSION = 6;   // bump by 1 on every change, so the build on screen can be identified
+const APP_VERSION = 7;   // bump by 1 on every change, so the build on screen can be identified
 const CONFIG = {
   dailyMiles: 3.65,
   totalDays: 365,
@@ -860,7 +860,7 @@ const rangeLbl = (a, b) => {
 };
 /* ---------- weekly board: the first thing on the page ---------- */
 let wkRange = "week";
-const weekStart = d => { const dow = (parse(d).getDay() + 6) % 7; return addDays(d, -dow); };
+const weekStart = d => addDays(d, -6);   // last 7 days including today: a typical week, not a reset
 function boardRows(all, t) {
   const from = weekStart(t);
   return all.map(({ id, r, s }) => {
@@ -868,7 +868,9 @@ function boardRows(all, t) {
     const keys = Object.keys(s.L).filter(d => d >= from && d <= t && d >= r.start);
     return { id, r, days: keys.filter(d => counts(s.L[d])).length,
              miles: keys.reduce((a, d) => a + milesOf(s.L[d]), 0) };
-  }).sort((a, b) => b.days - a.days || b.miles - a.miles);
+  }).sort(wkRange === "week"
+    ? (a, b) => b.miles - a.miles || b.days - a.days   // the headline number decides the order
+    : (a, b) => b.days - a.days || b.miles - a.miles);
 }
 function renderBoard(all, t, split) {
   const rows = boardRows(all, t);
