@@ -146,6 +146,10 @@ button{cursor:pointer;border:0;background:none}
 .btn.doneToday{background:var(--panel2);color:var(--text)}
 .btn.ghost{flex:none;background:var(--panel2);color:var(--text);font-weight:600}
 .x{position:absolute;top:10px;right:12px;color:var(--muted);font-size:18px;opacity:.5}
+.achbtn{position:absolute;top:8px;right:10px;width:32px;height:32px;border-radius:10px;font-size:16px;line-height:1;
+  background:var(--panel2);border:1px solid var(--line);transition:background .12s,transform .1s}
+.achbtn:hover{background:color-mix(in srgb,var(--accent) 18%,var(--panel2));transform:scale(1.05)}
+.card:has(.x) .achbtn{right:40px}
 .x:hover{opacity:1}
 
 /* two-col */
@@ -267,7 +271,6 @@ dialog textarea{width:100%;background:var(--panel2);border:1px solid var(--line)
 .colhead span:last-child{width:66px;text-align:right}
 
 /* view-only runner page */
-.card-top[data-view]{cursor:pointer}
 dialog.view{width:min(680px,96vw);max-height:92vh;overflow:auto;padding:0}
 .vhead{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--panel);border-bottom:1px solid var(--line);padding:14px 18px}
 .vhead h3{display:flex;align-items:center;gap:8px;margin:0;font-size:20px;min-width:0}
@@ -321,7 +324,6 @@ svg.pace .avg{stroke:var(--muted);stroke-dasharray:4 4;stroke-width:1}
 
 /* front card: just the essentials */
 .chip.more-link{background:none;color:var(--muted);padding-left:2px}
-.card-top:hover .more-link{color:var(--text)}
 
 /* streak graphic (personal page) */
 .streakbox{display:flex;gap:16px;align-items:center;background:var(--panel2);border-radius:14px;padding:14px;margin-bottom:10px;flex-wrap:wrap}
@@ -552,7 +554,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 /* ===================== EDIT THESE ===================== */
-const APP_VERSION = 8;   // bump by 1 on every change, so the build on screen can be identified
+const APP_VERSION = 9;   // bump by 1 on every change, so the build on screen can be identified
 const CONFIG = {
   dailyMiles: 3.65,
   totalDays: 365,
@@ -1037,7 +1039,8 @@ function render(data) {
   $("runners").innerHTML = all.length ? all.map(({id,r,s}) => { const mine = canEdit(id), bdg = badgesFor(r, s, split); return `
     <article class="card${Store.live && mine ? " mine" : ""}" style="--c:${r.color}">
       ${mine ? `<button class="x" data-remove="${id}" title="Leave the challenge" aria-label="Remove ${esc(r.name)}">×</button>` : ""}
-      <div class="card-top" data-view="${id}" title="Open ${esc(r.name)}'s log">
+      <button type="button" class="achbtn" data-view="${id}" data-tab="ach" title="${esc(r.name)}'s achievements" aria-label="${esc(r.name)}'s achievements">🏅</button>
+      <div class="card-top">
         <div class="cav">${pfp(r, mine ? ` data-look="${id}" title="Change your icon"` : "")}</div>
         <div class="who">
           <h3>${esc(r.name)}${Store.live && mine ? ` <span class="you">You</span>` : ""}</h3>
@@ -1110,9 +1113,9 @@ function ago(ts) {
 
 /* ---------- view-only runner page ---------- */
 let viewing = null, viewTab = "overview";
-function openView(id) {
+function openView(id, tab) {
   if (!lastData.runners[id]) return;
-  viewing = id; viewTab = "overview";
+  viewing = id; viewTab = tab === "ach" ? "ach" : "overview";
   if (!$("viewDlg").open) $("viewDlg").showModal();
   drawView();
   $("viewDlg").scrollTop = 0;
@@ -1501,10 +1504,10 @@ document.addEventListener("click", e => {
   if (dot) {
     const g = dot.parentElement.dataset.g;
     if (!dot.classList.contains("future") && canEdit(g)) { openSingle(g, dot.dataset.d); return; }
-    if (!dot.closest("#viewDlg")) { openView(g); return; }
+    return;   // someone else's grid: the profile opens from the View log button only
   }
   const v = e.target.closest("[data-view]");
-  if (v) { openView(v.dataset.view); return; }
+  if (v) { openView(v.dataset.view, v.dataset.tab); return; }
   const b = e.target.closest("button"); if (!b) return;
   const d = lastData;
   if (b.hasAttribute("data-signin")) { $("authErr").textContent = ""; $("authDlg").showModal(); return; }
