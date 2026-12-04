@@ -229,9 +229,12 @@ dialog.look form{display:flex;flex-direction:column;max-height:calc(100dvh - 40p
 .bigwin.on::before{opacity:1}
 .bigwin .bw-inner{position:relative;text-align:center;transform:scale(.6)}
 .bigwin.on .bw-inner{animation:bwPop 2.2s cubic-bezier(.2,.9,.2,1) forwards}
-.bigwin b{display:block;font-family:"Archivo Black",Inter,sans-serif;font-size:clamp(46px,16vw,84px);line-height:.95;
-  color:var(--c,var(--accent));text-shadow:0 8px 34px rgba(0,0,0,.65)}
-.bigwin small{display:block;margin-top:8px;font-size:13px;font-weight:800;letter-spacing:.12em;
+.bigwin .bw-day{display:block;font-size:12px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--c,var(--accent));margin-bottom:4px}
+.bigwin .bw-num{display:block;font-family:"Archivo Black",Inter,sans-serif;line-height:.92;color:#fff;
+  font-size:clamp(46px,17vw,92px);font-variant-numeric:tabular-nums;text-shadow:0 8px 34px rgba(0,0,0,.7)}
+.bigwin .bw-num i{font-style:normal;font-size:.3em;margin-left:6px;color:var(--text);opacity:.55;letter-spacing:0}
+.bigwin .bw-sub{display:block;margin-top:10px;font-size:13px;font-weight:800;letter-spacing:.1em;
   text-transform:uppercase;color:var(--text);opacity:.85}
 @keyframes bwIn{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}
 @keyframes bwPop{0%{transform:scale(.5) rotate(-4deg)}12%{transform:scale(1.1) rotate(1.5deg)}
@@ -571,7 +574,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 /* ===================== EDIT THESE ===================== */
-const APP_VERSION = 12;   // bump by 1 on every change, so the build on screen can be identified
+const APP_VERSION = 13;   // bump by 1 on every change, so the build on screen can be identified
 const CONFIG = {
   dailyMiles: 3.65,
   totalDays: 365,
@@ -1255,13 +1258,25 @@ $("quote").textContent = QUOTES[Math.floor(new Date().getDate()) % QUOTES.length
 
 /* ---------- celebration ---------- */
 const BW_EMOJI = ["🔥","🏃","🎉","⚡","🥇","💨"];
-function bigWin(html, color) {
+function bigWin(html, color, from, to) {
   const el = $("bigWin");
   el.style.setProperty("--c", color || "var(--accent)");
   el.innerHTML = `<div class="bw-inner">${html}</div>`;
   el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
   clearTimeout(bigWin._t);
   bigWin._t = setTimeout(() => el.classList.remove("on"), 2300);
+  const num = el.querySelector("#bwNum");
+  if (num) countUp(num, from || 0, to || 0, 1150);
+}
+/* the miles tick up to the new total */
+function countUp(el, from, to, ms) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !(to > from)) { el.textContent = to.toFixed(1); return; }
+  const t0 = performance.now();
+  (function step(now) {
+    const k = Math.min(1, (now - t0) / ms), ease = 1 - Math.pow(1 - k, 3);
+    el.textContent = (from + (to - from) * ease).toFixed(1);
+    if (k < 1) requestAnimationFrame(step);
+  })(t0);
 }
 function confetti(color, mode = "win") {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -1322,15 +1337,29 @@ function bestPaceBefore(id, exceptDay) {
   }
   return best;
 }
-/* log a run: confetti, and a big pace card when there is a time to celebrate */
+/* log a run: confetti, plus a card that counts your miles up to the new total */
+const DAY_MARKS = [7, 14, 30, 60, 90, 183, 200, 250, 300, 365];
 function celebrate(id, day, e) {
-  const r = (lastData.runners || {})[id] || { color: "#c6ff3d" };
-  const sec = (e && e.d) || 0, mi = milesOf(e);
-  if (!(sec > 0 && mi > 0)) { confetti(r.color); return; }
-  const pace = sec / mi, prev = bestPaceBefore(id, day);
-  const pr = prev > 0 && pace < prev;
+  const r = (lastData.runners || {})[id] || { color: "#c6ff3d", start: day };
+  const L = ((lastData.logs || {})[id]) || {};
+  let before = 0, doneBefore = 0;
+  for (const [d, v] of Object.entries(L)) {
+    if (d === day) continue;
+    before += milesOf(v);
+    if (counts(v)) doneBefore++;
+  }
+  const mi = milesOf(e), after = before + mi, doneAfter = doneBefore + (counts(e) ? 1 : 0);
+  const sec = (e && e.d) || 0, pace = sec > 0 && mi > 0 ? sec / mi : 0;
+  const prevBest = pace ? bestPaceBefore(id, day) : 0;
+  const pr = pace > 0 && prevBest > 0 && pace < prevBest;
+  const mark = counts(e) && DAY_MARKS.includes(doneAfter);
+
   confetti(r.color, "big");
-  bigWin(`<b>${fmtTime(pace)}</b><small>${pr ? "best pace yet" : "per mile"} · ${fmtMi(mi)} mi</small>`, r.color);
+  const dayN = Math.min(CONFIG.totalDays, Math.max(1, diff(r.start, day) + 1));
+  const sub = pr ? "🔥 best pace yet" : mark ? `🎖 ${doneAfter} days` : pace ? `${fmtTime(pace)} /mi` : "";
+  bigWin(`<small class="bw-day">Day ${dayN}</small>
+    <b class="bw-num"><span id="bwNum">${before.toFixed(1)}</span><i>mi</i></b>
+    ${sub ? `<small class="bw-sub">${sub}</small>` : ""}`, r.color, before, after);
 }
 
 /* ---------- interactions ---------- */
