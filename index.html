@@ -245,16 +245,17 @@ dialog.look form{display:flex;flex-direction:column;max-height:calc(100dvh - 40p
 .bigwin .bw-btn{pointer-events:auto;display:block;width:max-content;margin:20px auto 0;font-family:Inter,system-ui,sans-serif;
   font-size:14px;font-weight:800;padding:9px 19px;border-radius:99px;color:#0b0b0b;
   border:3px solid transparent;background-origin:border-box;background-clip:padding-box,border-box;
-  background-image:linear-gradient(#fff,#fff),repeating-linear-gradient(90deg,
-    #ff4d4d 0 40px,#ffd23f 40px 80px,#3dffb1 80px 120px,#4dd0ff 120px 160px,#9b7bff 160px 200px,#ff5fa2 200px 240px);
-  animation:bwRainbow 1.6s linear infinite;
+  background-image:linear-gradient(#fff,#fff),var(--bw-rainbow,repeating-linear-gradient(90deg,
+    #c6ff3d 0 40px,#ff7a45 40px 80px,#4dd0ff 80px 120px,#ff5fa2 120px 160px,#ffd23f 160px 200px,
+    #9b7bff 200px 240px,#3dffb1 240px 280px,#ff4d4d 280px 320px));
+  animation:bwRainbow 1.9s linear infinite;
   box-shadow:0 8px 22px rgba(0,0,0,.5);transition:transform .1s}
-@keyframes bwRainbow{from{background-position:0 0,0 0}to{background-position:0 0,240px 0}}
+@keyframes bwRainbow{from{background-position:0 0,0 0}to{background-position:0 0,var(--bw-run,320px) 0}}
 .bigwin .bw-btn:hover{transform:scale(1.04)}
 .bigwin .bw-btn:active{transform:scale(.97)}
-@keyframes bwIn{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes bwIn{0%{opacity:0}10%{opacity:1}100%{opacity:1}}
 @keyframes bwPop{0%{transform:scale(.5) rotate(-4deg)}12%{transform:scale(1.1) rotate(1.5deg)}
-  26%{transform:scale(1) rotate(0)}86%{transform:scale(1)}100%{transform:scale(1.06)}}
+  26%{transform:scale(1) rotate(0)}100%{transform:scale(1)}}
 /* build number, so whichever version is on screen can be identified at a glance */
 .ver{position:fixed;right:12px;bottom:10px;font-size:10px;font-weight:600;letter-spacing:.03em;color:var(--muted);opacity:.55;z-index:55;pointer-events:none}
 .grid i.done.ok{background:color-mix(in srgb,var(--c) 50%,var(--panel2))}
@@ -590,7 +591,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 /* ===================== EDIT THESE ===================== */
-const APP_VERSION = 20;   // bump by 1 on every change, so the build on screen can be identified
+const APP_VERSION = 21;   // bump by 1 on every change, so the build on screen can be identified
 const CONFIG = {
   dailyMiles: 3.65,
   totalDays: 365,
@@ -1279,20 +1280,23 @@ const BW_EMOJI = ["🔥","🏃","🎉","⚡","🥇","💨"];
 const BW_CTA = ["let's goooo", "let's gooo", "nice one", "keep it rolling"];
 function dismissWin() {
   const el = $("bigWin");
-  clearTimeout(bigWin._t);
   el.getAnimations().forEach(a => a.cancel());
   el.style.transition = "opacity .22s";
   el.style.opacity = "0";
   bigWin._t = setTimeout(() => { el.classList.remove("on"); el.style.opacity = ""; el.style.transition = ""; }, 240);
 }
 $("bigWin").addEventListener("click", e => { if (e.target.closest("[data-bw-dismiss]")) dismissWin(); });
+const BW_BAND = 40;   // px per colour band; the slide travels one full set
 function bigWin(html, color, from, to) {
   const el = $("bigWin");
   el.style.setProperty("--c", color || "var(--accent)");
+  el.style.setProperty("--bw-rainbow", "repeating-linear-gradient(90deg," +
+    COLORS.map((c, i) => `${c} ${i * BW_BAND}px ${(i + 1) * BW_BAND}px`).join(",") + ")");
+  el.style.setProperty("--bw-run", COLORS.length * BW_BAND + "px");
   el.innerHTML = `<div class="bw-inner">${html}</div>`;
+  el.style.opacity = ""; el.style.transition = "";   // in case a dismissal was still fading
   el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
-  clearTimeout(bigWin._t);
-  bigWin._t = setTimeout(dismissWin, 2300 * SLOW);
+
   const num = el.querySelector("#bwNum");
   if (num) countUp(num, from || 0, to || 0, 1150 * SLOW);
 }
