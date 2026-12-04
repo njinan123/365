@@ -241,6 +241,11 @@ dialog.look form{display:flex;flex-direction:column;max-height:calc(100dvh - 40p
   box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .bigwin .bw-sub{display:block;margin-top:10px;font-size:13px;font-weight:800;letter-spacing:.1em;
   text-transform:uppercase;color:var(--text);opacity:.85}
+.bigwin .bw-btn{pointer-events:auto;margin-top:20px;display:inline-block;font-family:Inter,system-ui,sans-serif;
+  font-size:14px;font-weight:800;padding:11px 22px;border-radius:99px;color:#0b0b0b;background:#fff;
+  box-shadow:0 8px 22px rgba(0,0,0,.5);transition:transform .1s}
+.bigwin .bw-btn:hover{transform:scale(1.04)}
+.bigwin .bw-btn:active{transform:scale(.97)}
 @keyframes bwIn{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}
 @keyframes bwPop{0%{transform:scale(.5) rotate(-4deg)}12%{transform:scale(1.1) rotate(1.5deg)}
   26%{transform:scale(1) rotate(0)}86%{transform:scale(1)}100%{transform:scale(1.06)}}
@@ -579,7 +584,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 /* ===================== EDIT THESE ===================== */
-const APP_VERSION = 16;   // bump by 1 on every change, so the build on screen can be identified
+const APP_VERSION = 17;   // bump by 1 on every change, so the build on screen can be identified
 const CONFIG = {
   dailyMiles: 3.65,
   totalDays: 365,
@@ -1263,13 +1268,23 @@ $("quote").textContent = QUOTES[Math.floor(new Date().getDate()) % QUOTES.length
 
 /* ---------- celebration ---------- */
 const BW_EMOJI = ["🔥","🏃","🎉","⚡","🥇","💨"];
+const BW_CTA = ["let's goooo", "let's gooo", "nice one", "keep it rolling"];
+function dismissWin() {
+  const el = $("bigWin");
+  clearTimeout(bigWin._t);
+  el.getAnimations().forEach(a => a.cancel());
+  el.style.transition = "opacity .22s";
+  el.style.opacity = "0";
+  bigWin._t = setTimeout(() => { el.classList.remove("on"); el.style.opacity = ""; el.style.transition = ""; }, 240);
+}
+$("bigWin").addEventListener("click", e => { if (e.target.closest("[data-bw-dismiss]")) dismissWin(); });
 function bigWin(html, color, from, to) {
   const el = $("bigWin");
   el.style.setProperty("--c", color || "var(--accent)");
   el.innerHTML = `<div class="bw-inner">${html}</div>`;
   el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
   clearTimeout(bigWin._t);
-  bigWin._t = setTimeout(() => el.classList.remove("on"), 2300 * SLOW);
+  bigWin._t = setTimeout(dismissWin, 2300 * SLOW);
   const num = el.querySelector("#bwNum");
   if (num) countUp(num, from || 0, to || 0, 1150 * SLOW);
 }
@@ -1366,7 +1381,9 @@ function celebrate(id, day, e) {
   bigWin(`<small class="bw-day">Day ${dayN}</small>
     <b class="bw-num"><span id="bwNum">${before.toFixed(1)}</span><i>mi</i>${
       mi > 0 ? `<span class="bw-delta">+${mi.toFixed(2)} mi</span>` : ""}</b>
-    ${sub ? `<small class="bw-sub">${sub}</small>` : ""}`, r.color, before, after);
+    ${sub ? `<small class="bw-sub">${sub}</small>` : ""}
+    <button type="button" class="bw-btn" data-bw-dismiss>${BW_CTA[Math.floor(Math.random() * BW_CTA.length)]}</button>`,
+    r.color, before, after);
 }
 
 /* ---------- interactions ---------- */
