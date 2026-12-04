@@ -220,6 +220,22 @@ dialog.look form{display:flex;flex-direction:column;max-height:calc(100dvh - 40p
 .you{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:var(--c);color:#0d0f12;border-radius:6px;padding:1px 6px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
+/* the celebration that fires when a run is logged */
+.bigwin{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:70;opacity:0}
+.bigwin.on{animation:bwIn 2.2s ease-out forwards}
+/* a soft vignette so the number reads over whatever is behind it */
+.bigwin::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .25s;
+  background:radial-gradient(circle min(38vh,320px) at 50% 46%, rgba(0,0,0,.82), rgba(0,0,0,.45) 58%, rgba(0,0,0,0))}
+.bigwin.on::before{opacity:1}
+.bigwin .bw-inner{position:relative;text-align:center;transform:scale(.6)}
+.bigwin.on .bw-inner{animation:bwPop 2.2s cubic-bezier(.2,.9,.2,1) forwards}
+.bigwin b{display:block;font-family:"Archivo Black",Inter,sans-serif;font-size:clamp(46px,16vw,84px);line-height:.95;
+  color:var(--c,var(--accent));text-shadow:0 8px 34px rgba(0,0,0,.65)}
+.bigwin small{display:block;margin-top:8px;font-size:13px;font-weight:800;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--text);opacity:.85}
+@keyframes bwIn{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes bwPop{0%{transform:scale(.5) rotate(-4deg)}12%{transform:scale(1.1) rotate(1.5deg)}
+  26%{transform:scale(1) rotate(0)}86%{transform:scale(1)}100%{transform:scale(1.06)}}
 /* build number, so whichever version is on screen can be identified at a glance */
 .ver{position:fixed;right:12px;bottom:10px;font-size:10px;font-weight:600;letter-spacing:.03em;color:var(--muted);opacity:.55;z-index:55;pointer-events:none}
 .grid i.done.ok{background:color-mix(in srgb,var(--c) 50%,var(--panel2))}
@@ -548,13 +564,14 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
   </form>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
+<div class="bigwin" id="bigWin" aria-hidden="true"></div>
 <div class="ver" id="ver"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 /* ===================== EDIT THESE ===================== */
-const APP_VERSION = 11;   // bump by 1 on every change, so the build on screen can be identified
+const APP_VERSION = 12;   // bump by 1 on every change, so the build on screen can be identified
 const CONFIG = {
   dailyMiles: 3.65,
   totalDays: 365,
@@ -1236,20 +1253,84 @@ $("viewDlg").addEventListener("close", () => { viewing = null; });
 })();
 $("quote").textContent = QUOTES[Math.floor(new Date().getDate()) % QUOTES.length];
 
-/* ---------- confetti ---------- */
-function confetti(color) {
+/* ---------- celebration ---------- */
+const BW_EMOJI = ["🔥","🏃","🎉","⚡","🥇","💨"];
+function bigWin(html, color) {
+  const el = $("bigWin");
+  el.style.setProperty("--c", color || "var(--accent)");
+  el.innerHTML = `<div class="bw-inner">${html}</div>`;
+  el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+  clearTimeout(bigWin._t);
+  bigWin._t = setTimeout(() => el.classList.remove("on"), 2300);
+}
+function confetti(color, mode = "win") {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const cv = $("confetti"), ctx = cv.getContext("2d");
-  cv.width = innerWidth; cv.height = innerHeight;
-  const P = Array.from({length:140}, () => ({
-    x: innerWidth/2, y: innerHeight*0.6, vx:(Math.random()-.5)*14, vy:-Math.random()*16-6,
-    r: Math.random()*6+3, c:[color,"#ff7a45","#4dd0ff","#ffd23f"][Math.floor(Math.random()*4)], a:Math.random()*6 }));
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const big = mode === "big";
+  const cols = [color || "#c6ff3d", "#ff7a45", "#4dd0ff", "#ffd23f", "#9b7bff", "#3dffb1", "#ff5fa2"];
+  /* a big win comes out of the middle and both bottom corners */
+  const origins = big ? [[W * 0.5, H * 0.62], [0, H], [W, H]] : [[W * 0.5, H * 0.62]];
+  const n = big ? 240 : 140, P = [];
+  for (let i = 0; i < n; i++) {
+    const [ox, oy] = origins[i % origins.length];
+    const fromEdge = ox !== W * 0.5;
+    P.push({
+      x: ox, y: oy,
+      vx: fromEdge ? (ox === 0 ? Math.random() * 14 + 4 : -Math.random() * 14 - 4) : (Math.random() - .5) * (big ? 24 : 17),
+      vy: -Math.random() * (big ? 26 : 18) - 7,
+      r: Math.random() * 7 + 3,
+      c: cols[Math.floor(Math.random() * cols.length)],
+      a: Math.random() * 6, va: (Math.random() - .5) * .45,
+      shape: Math.random() < .3 ? "c" : Math.random() < .55 ? "r" : "line",
+      emoji: Math.random() < (big ? .17 : .1) ? BW_EMOJI[Math.floor(Math.random() * BW_EMOJI.length)] : ""
+    });
+  }
   let f = 0;
   (function tick() {
-    ctx.clearRect(0,0,cv.width,cv.height);
-    P.forEach(p => { p.vy += .45; p.x += p.vx; p.y += p.vy; p.a += .2;
-      ctx.fillStyle = p.c; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6); ctx.restore(); });
-    if (++f < 110) requestAnimationFrame(tick); else ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.clearRect(0, 0, W, H);
+    const fade = Math.max(0, 1 - f / (big ? 170 : 130));
+    for (const p of P) {
+      p.vy += .52; p.vx *= .992; p.vy *= .998;
+      p.x += p.vx; p.y += p.vy; p.a += p.va;
+      if (p.y > H + 70 || p.x < -70 || p.x > W + 70) continue;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.globalAlpha = fade;
+      if (p.emoji) {
+        ctx.font = `${p.r * 3.2}px serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(p.emoji, 0, 0);
+      } else {
+        ctx.fillStyle = p.c;
+        if (p.shape === "c") { ctx.beginPath(); ctx.arc(0, 0, p.r / 2, 0, 7); ctx.fill(); }
+        else if (p.shape === "line") ctx.fillRect(-p.r / 2, -p.r / 8, p.r, Math.max(1.5, p.r / 4));
+        else ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * .6);
+      }
+      ctx.restore();
+    }
+    if (++f < (big ? 170 : 130)) requestAnimationFrame(tick);
+    else ctx.clearRect(0, 0, W, H);
   })();
+}
+/* best pace this runner had before a given day, so a new one can be celebrated */
+function bestPaceBefore(id, exceptDay) {
+  let best = 0;
+  for (const [d, v] of Object.entries((lastData.logs || {})[id] || {})) {
+    if (d === exceptDay || !v || !(v.d > 0)) continue;
+    const mi = milesOf(v); if (!(mi > 0)) continue;
+    const p = v.d / mi; if (!best || p < best) best = p;
+  }
+  return best;
+}
+/* log a run: confetti, and a big pace card when there is a time to celebrate */
+function celebrate(id, day, e) {
+  const r = (lastData.runners || {})[id] || { color: "#c6ff3d" };
+  const sec = (e && e.d) || 0, mi = milesOf(e);
+  if (!(sec > 0 && mi > 0)) { confetti(r.color); return; }
+  const pace = sec / mi, prev = bestPaceBefore(id, day);
+  const pr = prev > 0 && pace < prev;
+  confetti(r.color, "big");
+  bigWin(`<b>${fmtTime(pace)}</b><small>${pr ? "best pace yet" : "per mile"} · ${fmtMi(mi)} mi</small>`, r.color);
 }
 
 /* ---------- interactions ---------- */
@@ -1577,7 +1658,9 @@ $("logForm").addEventListener("submit", () => {
   if (!(m > 0) && !n && !k) { if (prev) guard(Store.removeLog(editing, d)); return; }
   const e = entry(m, n, k, sec);
   guard(Store.setLog(editing, d, e));
-  if (counts(e) && !counts(prev)) confetti(lastData.runners[editing].color);
+  // celebrate a day that now counts, or the moment a time is added to one
+  const addsTime = sec > 0 && m > 0 && !(prev && prev.d > 0);
+  if ((counts(e) && !counts(prev)) || addsTime) celebrate(editing, d, e);
 });
 $("logCancel").onclick = () => $("logDlg").close();
 $("logDelete").onclick = () => { if (!editing) return; if (!confirm("Remove this day from the log?")) return; guard(Store.removeLog(editing, $("logDate").value)); $("logDlg").close(); };
